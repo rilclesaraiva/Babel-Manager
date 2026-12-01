@@ -89,7 +89,8 @@ class VaultRepository(
         finishUnlock(opened)
     }
 
-    suspend fun upsert(entry: Entry) {
+    suspend fun upsert(raw: Entry) {
+        val entry = SiteUrl.clean(raw)
         val now = System.currentTimeMillis()
         mutate { list ->
             val index = list.indexOfFirst { it.id == entry.id }
@@ -111,7 +112,7 @@ class VaultRepository(
         mutate { list ->
             val known = list.mapTo(HashSet()) { Triple(it.url, it.username, it.password) }
             val now = System.currentTimeMillis()
-            val fresh = imported.filter { known.add(Triple(it.url, it.username, it.password)) }
+            val fresh = imported.map(SiteUrl::clean).filter { known.add(Triple(it.url, it.username, it.password)) }
                 .map { it.copy(createdAt = now, updatedAt = now) }
             added = fresh.size
             list + fresh
@@ -160,9 +161,14 @@ class VaultRepository(
 
     private class Opened(val key: ByteArray, val file: VaultFile, val entries: List<Entry>)
 
-    private fun finishUnlock(opened: Opened) {
+    private suspend fun finishUnlock(opened: Opened) {
         install(opened.key, opened.file.salt, opened.file.iterations)
-        _entries.value = opened.entries
+        // Sites salvos como link completo viram só o domínio (uma vez; depois nada muda).
+        val cleaned = opened.entries.map(SiteUrl::clean)
+        if (cleaned != opened.entries) {
+            withContext(Dispatchers.Default) { write(cleaned, opened.key, salt, iterations) }
+        }
+        _entries.value = cleaned
         _state.value = State.Unlocked
     }
 

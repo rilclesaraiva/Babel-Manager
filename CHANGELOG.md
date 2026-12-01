@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 ### Changed
+- Entry websites are now kept as just the domain: saving, importing or unlocking turns a long link like `https://accounts.google.com/v3/signin/...?token=...` into `accounts.google.com` (subdomain kept, `www.`, port, path, parameters and embedded credentials dropped). Existing entries are cleaned automatically the next time the vault is unlocked. App entries are untouched.
 - "Suggest strong password" no longer asks for fingerprint/PIN: it is offered even with the vault locked. With the vault locked, the new entry waits (encrypted on the device) and goes into the vault at the next unlock. Privacy policy updated.
 - The autofill picker has no fixed top bar anymore (the title scrolls with the list), like the rest of the app. The suggested password text was black on the dark background and is readable again.
 - Questions and choices no longer open as windows in the middle of the screen: restore backup, change/delete master password, export warning, delete entry, clipboard/auto-lock choices, diagnostics and the update reminder menu are now bottom panels that rise from below. Back (or the gesture) slides the panel down; panels scroll if tall, rise above the keyboard and close the keyboard when you tap outside a field.
